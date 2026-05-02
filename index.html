@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>青甘大环线 · 仙旅奇缘</title>
+     <meta property="og:image" content="https://pan325.github.io/hp9/dunhuang.jpeg">
+    <meta name="twitter:image" content="https://pan325.github.io/hp9/dunhuang.jpeg">
+    <link rel="image_src" href="https://pan325.github.io/hp9/dunhuang.jpeg">
+<style>
+        :root {
+            --bg: #1a1410;
+            --panel: #2a2118;
+            --gold: #c9a96e;
+            --gold-light: #e0c78a;
+            --text: #e8dcc8;
+            --text-dark: #3a2a18;
+            --red: #b8443c;
+            --green: #5a8a5c;
+            --blue: #4a7a9c;
+            --border: #5a4030;
+            --highlight: #f0d890;
+            --role1: #e8875b;
+            --role2: #d4956b;
+            --role3: #5b8cc9;
+            --role4: #c97a9c;
+            --role5: #f5b642;
+            --dialog-bg: #2a1f14;
+            --btn-hover: #3a2a18;
+            --map-bg: #1e1810;
+            --progress: #c9a96e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0d0a06;
+            font-family: 'STSong', 'Songti SC', 'Noto Serif SC', 'SimSun', 'KaiTi', 'STKaiti', '楷体', '华文楷体', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            color: var(--text);
+            background-image:
+                radial-gradient(ellipse at 20% 20%, #1a1410 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, #1a1a14 0%, transparent 60%),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><filter id="n"><feTurbulence baseFrequency="0.7" numOctaves="3"/></filter><rect width="60" height="60" filter="url(%23n)" opacity="0.03"/></svg>');
+            background-size: cover, cover, 120px;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 520px;
+            background: var(--panel);
+            border: 3px solid var(--border);
+            border-radius: 12px;
+            box-shadow:
+                0 0 40px rgba(180, 140, 80, 0.25),
+                0 8px 32px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            overflow: hidden;
+            position: relative;
+            min-height: 600px;
+        }
+
+        /* 顶部标题栏 */
+        #header {
+            background: linear-gradient(180deg, #3a2818 0%, #2a1a10 100%);
+            padding: 14px 18px;
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            position: relative;
+            letter-spacing: 3px;
+        }
+        #header h1 {
+            font-size: 1.4em;
+            color: var(--gold);
+            font-weight: normal;
+            text-shadow: 0 0 20px rgba(200, 160, 90, 0.5);
+            letter-spacing: 4px;
+        }
+        #header .subtitle {
+            font-size: 0.7em;
+            color: #8a7a60;
+            letter-spacing: 2px;
+        }
+        #progress-bar-wrap {
+            height: 4px;
+            background: #1a1008;
+            margin-top: 8px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        #progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #c9a96e, #e0c78a);
+            border-radius: 2px;
+            transition: width 0.6s ease;
+            width: 0%;
+        }
+        #day-indicator {
+            font-size: 0.75em;
+            color: #b8a080;
+            margin-top: 4px;
+            letter-spacing: 2px;
+        }
+
+        /* 场景区域 */
+        #scene-area {
+            min-height: 200px;
+            background: var(--map-bg);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+        #scene-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            opacity: 0.85;
+            transition: opacity 0.5s;
+        }
+        #scene-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            color: rgba(200, 170, 120, 0.3);
+            pointer-events: none;
+        }
+        #scene-label {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 12, 6, 0.85);
+            color: var(--gold-light);
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            letter-spacing: 2px;
+            border: 1px solid rgba(180, 140, 90, 0.4);
+            white-space: nowrap;
+        }
+
+        /* 对话框 */
+        #dialog-box {
+            background: var(--dialog-bg);
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            min-height: 80px;
+            position: relative;
+        }
+        #speaker-name {
+            font-size: 0.8em;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #speaker-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1em;
+            border: 2px solid var(--gold);
+            flex-shrink: 0;
+        }
+        #dialog-text {
+            font-size: 0.95em;
+            line-height: 1.7;
+            color: #d8ccb8;
+            letter-spacing: 1px;
+        }
+        #dialog-next {
+            position: absolute;
+            right: 14px;
+            bottom: 10px;
+            font-size: 0.7em;
+            color: #8a7a60;
+            animation: blink 1.5s infinite;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* 选项区 */
+        #choices-area {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        .choice-btn {
+            background: linear-gradient(180deg, #3a2818 0%, #2a1a10 100%);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            text-align: left;
+            font-family: inherit;
+            position: relative;
+        }
+        .choice-btn:hover {
+            border-color: var(--gold);
+            background: #3a2818;
+            box-shadow: 0 0 15px rgba(180, 140, 80, 0.3);
+            color: #fff;
+        }
+        .choice-btn:active {
+            transform: scale(0.97);
+            background: #4a3020;
+        }
+        .choice-btn .emoji-prefix {
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+        .choice-btn.selected {
+            border-color: var(--gold-light);
+            background: #4a3520;
+            box-shadow: 0 0 20px rgba(200, 160, 80, 0.5);
+            color: #fff;
+        }
+        .choice-btn.recommended::after {
+            content: ' 👍推荐';
+            color: var(--gold-light);
+            font-size: 0.75em;
+            letter-spacing: 1px;
+        }
+
+        /* 匹配题 */
+        .match-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 4px 0;
+        }
+        .match-item {
+            background: #2a1a10;
+            border: 2px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            user-select: none;
+            color: #c8b898;
+            text-align: center;
+            flex: 1;
+            min-width: 70px;
+        }
+        .match-item:hover {
+            border-color: var(--gold);
+        }
+        .match-item.active {
+            border-color: var(--gold-light);
+            background: #4a3020;
+            box-shadow: 0 0 12px rgba(200, 160, 80, 0.5);
+            color: #fff;
+        }
+        .match-item.matched {
+            border-color: #5a8a5c !important;
+            background: #2a3a20 !important;
+            opacity: 0.7;
+            pointer-events: none;
+            color: #8ab88c !important;
+        }
+        .match-item.wrong-flash {
+            animation: shake 0.5s;
+            border-color: #b8443c !important;
+            background: #3a1a18 !important;
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-6px);
+            }
+            75% {
+                transform: translateX(6px);
+            }
+        }
+        .match-col-label {
+            font-size: 0.7em;
+            color: #8a7a60;
+            letter-spacing: 1px;
+            text-align: center;
+            min-width: 60px;
+        }
+        #match-feedback {
+            text-align: center;
+            font-size: 0.85em;
+            margin-top: 6px;
+            letter-spacing: 1px;
+            min-height: 20px;
+        }
+
+        /* 拖动排序题 */
+        .drag-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .drag-item {
+            background: #2a1a10;
+            border: 2px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: grab;
+            letter-spacing: 1px;
+            transition: all 0.15s;
+            user-select: none;
+            color: #c8b898;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .drag-item:active {
+            cursor: grabbing;
+            opacity: 0.8;
+        }
+        .drag-item.drag-over {
+            border-color: var(--gold-light);
+            background: #3a2818;
+            box-shadow: inset 0 0 15px rgba(200, 160, 80, 0.3);
+        }
+        .drag-item.dragging {
+            opacity: 0.5;
+            border-style: dashed;
+        }
+        .drag-handle {
+            font-size: 1.2em;
+            color: #6a5a40;
+            flex-shrink: 0;
+        }
+        .drag-item.correct-position {
+            border-color: #5a8a5c !important;
+            background: #2a3a20 !important;
+            color: #8ab88c !important;
+        }
+
+        /* 反馈弹窗 */
+        #popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #popup-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #popup-box {
+            background: #2a1a10;
+            border: 3px solid var(--gold);
+            border-radius: 12px;
+            padding: 24px 20px;
+            text-align: center;
+            max-width: 380px;
+            width: 90%;
+            box-shadow: 0 0 50px rgba(180, 140, 80, 0.5);
+        }
+        #popup-box h3 {
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        #popup-box p {
+            color: #c8b898;
+            letter-spacing: 1px;
+            font-size: 0.9em;
+            margin-bottom: 14px;
+        }
+        #popup-btn {
+            background: var(--gold);
+            color: #1a1008;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 20px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            font-family: inherit;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        #popup-btn:hover {
+            background: #e0c78a;
+            box-shadow: 0 0 20px rgba(200, 160, 80, 0.6);
+        }
+
+        /* 角色状态栏 */
+        #party-bar {
+            display: flex;
+            gap: 4px;
+            padding: 10px 14px;
+            background: #1a1008;
+            border-top: 1px solid var(--border);
+            overflow-x: auto;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .party-member {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            border: 2px solid #4a3a28;
+            flex-shrink: 0;
+            transition: all 0.3s;
+            cursor: default;
+        }
+        .party-member.active-speaker {
+            border-color: var(--gold-light);
+            box-shadow: 0 0 15px rgba(200, 160, 80, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* 响应式 */
+        @media (max-width: 400px) {
+            #scene-img {
+                height: 160px;
+            }
+            #dialog-text {
+                font-size: 0.85em;
+            }
+            .choice-btn {
+                font-size: 0.8em;
+                padding: 10px 12px;
+            }
+            #header h1 {
+                font-size: 1.1em;
+            }
+            .match-item {
+                font-size: 0.7em;
+                padding: 8px 6px;
+            }
+        }
+/* ========== 全新的拖动排序样式 ========== */
+.drag-list-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0;
+    user-select: none;
+}
+.drag-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #2a1a10 0%, #1f140a 100%);
+    border: 2px solid #5a4030;
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #e0d0b0;
+    font-size: 0.9em;
+    letter-spacing: 1px;
+    transition: all 0.15s ease;
+    cursor: grab;
+    touch-action: none;         /* 允许触摸拖动 */
+    position: relative;
+}
+.drag-card:active {
+    cursor: grabbing;
+}
+.drag-card.dragging {
+    opacity: 0.55;
+    border-style: dashed;
+    border-color: #c9a96e;
+    box-shadow: 0 0 20px rgba(200, 160, 90, 0.4);
+    transform: scale(0.98);
+}
+.drag-card.drag-over {
+    border-color: #e0c78a;
+    background: #3a2a18;
+    box-shadow: inset 0 0 18px rgba(200, 160, 80, 0.3);
+}
+.drag-card.selected-card {
+    border-color: #f0d890;
+    box-shadow: 0 0 20px rgba(240, 210, 130, 0.6);
+    background: #4a3520;
+}
+.drag-handle-icon {
+    font-size: 1.3em;
+    color: #8a7a60;
+    flex-shrink: 0;
+    cursor: grab;
+}
+.card-number {
+    width: 24px;
+    height: 24px;
+    background: #3a2818;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7em;
+    color: #c9a96e;
+    flex-shrink: 0;
+    border: 1px solid #5a4030;
+}
+    </style>
+</head>
+<body>
+   <div id="game-container">
+    <!-- 背景音乐控制 -->
+    <div id="music-bar" style="background:#1a1008;padding:8px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #3a2a18;">
+        <span style="color:#c9a96e;font-size:0.75em;letter-spacing:1px;">🎵</span>
+        <span id="music-status" style="color:#8a7a60;font-size:0.7em;">未开始</span>
+        <button id="music-play-btn" onclick="toggleMusic()" style="background:#3a2818;color:#c8b898;border:1px solid #5a4030;padding:4px 12px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:0.7em;letter-spacing:1px;">▶ 播放</button>
+        <span style="color:#8a7a60;font-size:0.65em;margin-left:auto;">古风·悠远</span>
+    </div>
+    <!-- 头部和后面的内容不变 -->
+        <!-- 头部 -->
+        <div id="header">
+            <h1>🏯 青甘大环线 · 仙旅奇缘</h1>
+            <div class="subtitle">顺时针 · 兰州→敦煌→青海湖</div>
+            <div id="progress-bar-wrap"><div id="progress-bar-fill"></div></div>
+            <div id="day-indicator">📅 准备出发</div>
+        </div>
+
+        <!-- 场景区 -->
+        <div id="scene-area">
+            <img id="scene-img" src="" alt="场景图" onerror="this.style.display='none';document.getElementById('scene-placeholder').style.display='flex';">
+            <div id="scene-placeholder">🏔️</div>
+            <div id="scene-label">兰州 · 黄河之滨</div>
+        </div>
+
+        <!-- 对话框 -->
+        <div id="dialog-box" onclick="advanceDialog()">
+            <div id="speaker-name">
+                <span id="speaker-avatar">👤</span>
+                <span id="speaker-label">系统</span>
+            </div>
+            <div id="dialog-text">点击屏幕继续...</div>
+            <div id="dialog-next">▼ 点击继续</div>
+        </div>
+
+        <!-- 选项区 -->
+        <div id="choices-area"></div>
+
+        <!-- 角色状态栏 -->
+        <div id="party-bar">
+            <span class="party-member" style="background:#e8875b;" title="爷爷">👴</span>
+            <span class="party-member" style="background:#d4956b;" title="奶奶">👵</span>
+            <span class="party-member" style="background:#5b8cc9;" title="爸爸">👨</span>
+            <span class="party-member" style="background:#c97a9c;" title="妈妈">👩</span>
+            <span class="party-member" style="background:#f5b642;" title="小宝">👶</span>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div id="popup-overlay">
+        <div id="popup-box">
+            <h3 id="popup-title">✨</h3>
+            <p id="popup-msg"></p>
+            <button id="popup-btn" onclick="closePopup()">继 续</button>
+        </div>
+    </div>
+
+    <script>
+      // ============ 背景音乐控制 ============
+let bgMusic = null;
+let musicPlaying = false;
+
+function initMusic() {
+    bgMusic = document.getElementById('bg-music');
+    if (!bgMusic) {
+        // 创建音频元素，指向你本地的音乐文件
+        bgMusic = new Audio('https://pan325.github.io/hp9/bgm.mp3');
+        bgMusic.id = 'bg-music';
+        bgMusic.loop = true;
+        bgMusic.volume = 0.35;
+        document.body.appendChild(bgMusic);
+    }
+}
+
+function toggleMusic() {
+    initMusic();
+    const btn = document.getElementById('music-play-btn');
+    const status = document.getElementById('music-status');
+    
+    if (musicPlaying) {
+        bgMusic.pause();
+        btn.textContent = '▶ 播放';
+        status.textContent = '已暂停';
+        musicPlaying = false;
+    } else {
+        bgMusic.play().then(() => {
+            btn.textContent = '⏸ 暂停';
+            status.textContent = '播放中';
+            musicPlaying = true;
+        }).catch(() => {
+            status.textContent = '点击任意处启动';
+            // 浏览器限制自动播放，引导用户点一下屏幕
+        });
+    }
+}
+
+// 页面第一次点击时尝试自动播放（绕过浏览器限制）
+function tryAutoPlay() {
+    initMusic();
+    if (!musicPlaying && bgMusic) {
+        bgMusic.play().then(() => {
+            document.getElementById('music-play-btn').textContent = '⏸ 暂停';
+            document.getElementById('music-status').textContent = '播放中';
+            musicPlaying = true;
+        }).catch(() => {});
+    }
+}
+
+// 在 initGame 里加上首次点击监听
+function initGame() {
+    updateDay(1);
+    runScene('intro');
+    
+    // 用户首次点击页面时尝试播放音乐
+    document.addEventListener('click', function autoPlayOnce() {
+        tryAutoPlay();
+        document.removeEventListener('click', autoPlayOnce);
+    }, { once: true });
+    
+    document.getElementById('popup-overlay').addEventListener('click', function(e) {
+        if (e.target === this) {
+            // 不关闭，必须点按钮
+        }
+    });
+}
+  // ============ 游戏核心引擎 ============
+        const game = {
+            currentScene: 'intro',
+            sceneIndex: 0,
+            dialogQueue: [],
+            dialogCallback: null,
+            choices: [],
+            matchData: null,
+            matchSelected: null,
+            matchPairs: {},
+            dragData: null,
+            dragCorrectOrder: null,
+            totalScore: 0,
+            maxScore: 0,
+            playerName: '旅人',
+            history: [],
+            dayCount: 1,
+            visitedAttractions: [],
+            collectedItems: [],
+        };
+
+        // 场景图片映射（使用可靠的免费图片）
+const sceneImages = {
+    'lanzhou': 'https://pan325.github.io/hp9/lanzhou.jpg',
+    'museum': 'https://pan325.github.io/hp9/museum.jpg',
+    'zhangye': 'https://pan325.github.io/hp9/zhangye.jpg',
+    'jiayuguan': 'https://pan325.github.io/hp9/jiayuguan.jpg',
+    'dunhuang': 'https://pan325.github.io/hp9/dunhuang.jpeg',       // 莫高窟的图
+    'mingsha': 'https://pan325.github.io/hp9/mingsha.jpg',        // 鸣沙山的图
+    'xining': 'https://pan325.github.io/hp9/xining.jpg',          // ⚠️ 需要你准备一张西宁的图！
+    'qinghai': 'https://pan325.github.io/hp9/qinghaihu.jpg',      // 青海湖的图
+    'rapeflower': 'https://pan325.github.io/hp9/youcaihua.jpg',   // 油菜花的图
+    'grassland': 'https://pan325.github.io/hp9/qilian.jpg',       // 祁连草原的图
+};
+
+        function setSceneImage(key) {
+            const img = document.getElementById('scene-img');
+            const placeholder = document.getElementById('scene-placeholder');
+            if (sceneImages[key]) {
+                img.src = sceneImages[key];
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+                img.onerror = () => {
+                    img.style.display = 'none';
+                    placeholder.style.display = 'flex';
+                    placeholder.textContent = getSceneEmoji(key);
+                };
+            } else {
+                img.style.display = 'none';
+                placeholder.style.display = 'flex';
+                placeholder.textContent = getSceneEmoji(key);
+            }
+        }
+
+        function getSceneEmoji(key) {
+            const map = {
+                'lanzhou': '🌉',
+                'museum': '🏛️',
+                'zhangye': '🏜️',
+                'jiayuguan': '🏯',
+                'dunhuang': '🛕',
+                'mingsha': '🐫',
+                'qinghai': '💙',
+                'rapeflower': '🌼',
+                'grassland': '🌿',
+                'xining': '🏔️',
+            };
+            return map[key] || '🗺️';
+        }
+
+        function setSceneLabel(text) {
+            document.getElementById('scene-label').textContent = text;
+        }
+
+        function updateDay(day) {
+            game.dayCount = day;
+            document.getElementById('day-indicator').textContent = '📅 第' + day + '天 · 顺时针大环线';
+            const progress = Math.min(100, Math.round((day / 10) * 100));
+            document.getElementById('progress-bar-fill').style.width = progress + '%';
+        }
+
+        function highlightPartyMember(index) {
+            const members = document.querySelectorAll('.party-member');
+            members.forEach(m => m.classList.remove('active-speaker'));
+            if (index >= 0 && index < members.length) {
+                members[index].classList.add('active-speaker');
+            }
+        }
+
+        // ============ 对话框系统 ============
+        function showDialog(speaker, avatarEmoji, text, callback) {
+            game.dialogQueue.push({ speaker, avatarEmoji, text, callback });
+            if (game.dialogQueue.length === 1) {
+                processDialogQueue();
+            }
+        }
+
+        function processDialogQueue() {
+            if (game.dialogQueue.length === 0) {
+                if (game.dialogCallback) {
+                    const cb = game.dialogCallback;
+                    game.dialogCallback = null;
+                    cb();
+                }
+                return;
+            }
+            const d = game.dialogQueue[0];
+            document.getElementById('speaker-label').textContent = d.speaker;
+            document.getElementById('speaker-avatar').textContent = d.avatarEmoji;
+            document.getElementById('dialog-text').textContent = d.text;
+            document.getElementById('speaker-avatar').style.background = getRoleColor(d.speaker);
+            highlightPartyMember(getRoleIndex(d.speaker));
+            document.getElementById('dialog-next').style.display = 'block';
+        }
+
+        function advanceDialog() {
+            if (game.dialogQueue.length === 0) return;
+            const d = game.dialogQueue.shift();
+            if (d.callback) d.callback();
+            processDialogQueue();
+        }
+
+        function getRoleColor(name) {
+            const map = {
+                '爷爷': '#e8875b',
+                '奶奶': '#d4956b',
+                '爸爸': '#5b8cc9',
+                '妈妈': '#c97a9c',
+                '小宝': '#f5b642',
+                '系统': '#8a7a60',
+                '向导': '#6a9a8a',
+            };
+            return map[name] || '#8a7a60';
+        }
+
+        function getRoleIndex(name) {
+            const map = { '爷爷': 0, '奶奶': 1, '爸爸': 2, '妈妈': 3, '小宝': 4 };
+            return map[name] !== undefined ? map[name] : -1;
+        }
+
+        function clearDialogs() {
+            game.dialogQueue = [];
+            document.getElementById('dialog-text').textContent = '...';
+            document.getElementById('speaker-label').textContent = '系统';
+            document.getElementById('speaker-avatar').textContent = '📋';
+            document.getElementById('dialog-next').style.display = 'none';
+            highlightPartyMember(-1);
+        }
+
+        // ============ 选项系统 ============
+        function showChoices(choices) {
+            const container = document.getElementById('choices-area');
+            container.innerHTML = '';
+            game.choices = choices;
+            choices.forEach((ch, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                if (ch.recommended) btn.classList.add('recommended');
+                btn.innerHTML = (ch.emoji ? '<span class="emoji-prefix">' + ch.emoji + '</span>' :
+                    '') + ch.text;
+                btn.onclick = () => {
+                    if (ch.action) ch.action();
+                    container.querySelectorAll('.choice-btn').forEach(b => b.classList.remove(
+                        'selected'));
+                    btn.classList.add('selected');
+                    if (ch.callback) ch.callback(i);
+                };
+                container.appendChild(btn);
+            });
+            container.scrollTop = 0;
+        }
+
+        function clearChoices() {
+            document.getElementById('choices-area').innerHTML = '';
+            game.choices = [];
+        }
+
+        // ============ 匹配题系统 ============
+        function showMatchGame(leftItems, rightItems, correctPairs, onComplete) {
+            clearChoices();
+            const container = document.getElementById('choices-area');
+            game.matchData = { leftItems, rightItems, correctPairs, onComplete, matchedCount: 0 };
+            game.matchSelected = null;
+            game.matchPairs = {};
+            const totalPairs = Object.keys(correctPairs).length;
+
+            container.innerHTML = '<div style="text-align:center;color:#8a7a60;font-size:0.8em;letter-spacing:1px;margin-bottom:8px;">🔗 点击左边一项，再点击右边一项进行匹配</div>';
+
+            const leftDiv = document.createElement('div');
+            leftDiv.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin-bottom:10px;';
+            leftDiv.innerHTML = '<div class="match-col-label">📍 景点/项目</div>';
+            leftItems.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'match-item left-match';
+                el.textContent = item;
+                el.dataset.key = item;
+                el.onclick = () => selectMatchItem(el, 'left');
+                leftDiv.appendChild(el);
+            });
+
+            const rightDiv = document.createElement('div');
+            rightDiv.style.cssText = 'display:flex;flex-direction:column;gap:6px;';
+            rightDiv.innerHTML = '<div class="match-col-label">🎯 对应城市/特色</div>';
+            rightItems.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'match-item right-match';
+                el.textContent = item;
+                el.dataset.key = item;
+                el.onclick = () => selectMatchItem(el, 'right');
+                rightDiv.appendChild(el);
+            });
+
+            container.appendChild(leftDiv);
+            container.appendChild(rightDiv);
+
+            const feedback = document.createElement('div');
+            feedback.id = 'match-feedback';
+            container.appendChild(feedback);
+            container.scrollTop = 0;
+        }
+
+        function selectMatchItem(el, side) {
+            if (el.classList.contains('matched')) return;
+            document.querySelectorAll('.match-item.active').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+
+            if (side === 'left') {
+                game.matchSelected = { el, key: el.dataset.key, side: 'left' };
+            } else if (side === 'right' && game.matchSelected && game.matchSelected.side === 'left') {
+                const leftKey = game.matchSelected.key;
+                const rightKey = el.dataset.key;
+                const correctRight = game.matchData.correctPairs[leftKey];
+
+                if (correctRight === rightKey) {
+                    // 正确
+                    game.matchSelected.el.classList.add('matched');
+                    el.classList.add('matched');
+                    game.matchData.matchedCount++;
+                    document.getElementById('match-feedback').textContent = '✅ 正确！' + leftKey + ' → ' +
+                        rightKey;
+                    document.getElementById('match-feedback').style.color = '#8ab88c';
+                    game.matchSelected = null;
+                    document.querySelectorAll('.match-item.active').forEach(e => e.classList.remove('active'));
+
+                    if (game.matchData.matchedCount >= Object.keys(game.matchData.correctPairs).length) {
+                        setTimeout(() => {
+                            document.getElementById('match-feedback').textContent = '🎉 全部匹配正确！';
+                            if (game.matchData.onComplete) game.matchData.onComplete();
+                        }, 600);
+                    }
+                } else {
+                    // 错误
+                    el.classList.add('wrong-flash');
+                    game.matchSelected.el.classList.add('wrong-flash');
+                    document.getElementById('match-feedback').textContent = '❌ 不对哦，再试试！';
+                    document.getElementById('match-feedback').style.color = '#d88880';
+                    setTimeout(() => {
+                        el.classList.remove('wrong-flash');
+                        game.matchSelected.el.classList.remove('wrong-flash');
+                        document.querySelectorAll('.match-item.active').forEach(e => e.classList.remove(
+                            'active'));
+                        game.matchSelected = null;
+                    }, 500);
+                }
+            } else if (side === 'right') {
+                game.matchSelected = { el, key: el.dataset.key, side: 'right' };
+            }
+        }
+
+        // ============ 拖动排序题 ============
+        function showDragSort(items, correctOrder, onComplete) {
+    clearChoices();
+    const container = document.getElementById('choices-area');
+    game.dragData = { items, correctOrder, onComplete };
+    game.dragCorrectOrder = correctOrder;
+
+    // 面板容器
+    const panel = document.createElement('div');
+    panel.className = 'drag-list-panel';
+    panel.id = 'drag-sort-panel';
+
+    // 随机打乱
+    const shuffled = [...items].sort(() => Math.random() - 0.5);
+    shuffled.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'drag-card';
+        card.draggable = true;
+        card.dataset.value = item;
+        card.innerHTML = `
+            <span class="drag-handle-icon">⠿</span>
+            <span class="card-number">${idx + 1}</span>
+            <span style="flex:1;">${item}</span>
+        `;
+
+        // ---- 拖动事件 ----
+        card.addEventListener('dragstart', handleDragStart);
+        card.addEventListener('dragover', handleDragOver);
+        card.addEventListener('dragleave', handleDragLeave);
+        card.addEventListener('drop', handleDrop);
+        card.addEventListener('dragend', handleDragEnd);
+
+        // ---- 触摸事件 (移动端) ----
+        card.addEventListener('touchstart', handleTouchStart, { passive: false });
+        card.addEventListener('touchmove', handleTouchMove, { passive: false });
+        card.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+        // 单击选中（方便配合按钮操作）
+        card.addEventListener('click', (e) => {
+            // 忽略拖拽后的click
+            if (card.dataset.justDragged === 'true') {
+                card.dataset.justDragged = 'false';
+                return;
+            }
+            document.querySelectorAll('.drag-card').forEach(c => c.classList.remove('selected-card'));
+            card.classList.add('selected-card');
+            game.dragData.selectedCard = card;
+        });
+
+        panel.appendChild(card);
+    });
+
+    container.appendChild(panel);
+
+    // 操作按钮行
+    const btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display:flex;gap:8px;margin-top:10px;';
+
+    const upBtn = document.createElement('button');
+    upBtn.className = 'choice-btn';
+    upBtn.textContent = '⬆️ 上移';
+    upBtn.onclick = () => moveSelectedCard(-1);
+    
+    const downBtn = document.createElement('button');
+    downBtn.className = 'choice-btn';
+    downBtn.textContent = '⬇️ 下移';
+    downBtn.onclick = () => moveSelectedCard(1);
+    
+    btnRow.appendChild(upBtn);
+    btnRow.appendChild(downBtn);
+    container.appendChild(btnRow);
+
+    const checkBtn = document.createElement('button');
+    checkBtn.className = 'choice-btn';
+    checkBtn.textContent = '✅ 确认顺序';
+    checkBtn.style.marginTop = '8px';
+    checkBtn.onclick = checkDragOrderNew;
+    container.appendChild(checkBtn);
+
+    container.scrollTop = 0;
+}
+
+// ========== 桌面端拖动事件 ==========
+function handleDragStart(e) {
+    this.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', this.dataset.value);
+    // 清除选中状态
+    document.querySelectorAll('.drag-card').forEach(c => c.classList.remove('selected-card'));
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    this.classList.add('drag-over');
+}
+
+function handleDragLeave(e) {
+    this.classList.remove('drag-over');
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    this.classList.remove('drag-over');
+    const draggingCard = document.querySelector('.dragging');
+    if (!draggingCard || draggingCard === this) return;
+    
+    const panel = document.getElementById('drag-sort-panel');
+    const cards = Array.from(panel.querySelectorAll('.drag-card'));
+    const fromIndex = cards.indexOf(draggingCard);
+    const toIndex = cards.indexOf(this);
+    
+    if (fromIndex < toIndex) {
+        panel.insertBefore(draggingCard, this.nextSibling);
+    } else {
+        panel.insertBefore(draggingCard, this);
+    }
+    updateCardNumbers();
+}
+
+function handleDragEnd(e) {
+    this.classList.remove('dragging');
+    this.dataset.justDragged = 'true';
+    document.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
+    updateCardNumbers();
+}
+
+// ========== 移动端触摸拖动 ==========
+let touchDragCard = null;
+let touchStartY = 0;
+let touchPlaceholder = null;
+
+function handleTouchStart(e) {
+    touchDragCard = this;
+    touchStartY = e.touches[0].clientY;
+    this.classList.add('dragging');
+    document.querySelectorAll('.drag-card').forEach(c => c.classList.remove('selected-card'));
+}
+
+function handleTouchMove(e) {
+    e.preventDefault();
+    if (!touchDragCard) return;
+    
+    const touchY = e.touches[0].clientY;
+    const panel = document.getElementById('drag-sort-panel');
+    const cards = Array.from(panel.querySelectorAll('.drag-card'));
+    
+    // 计算应该插入的位置
+    let targetCard = null;
+    for (let card of cards) {
+        if (card === touchDragCard) continue;
+        const rect = card.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        if (touchY < midY) {
+            targetCard = card;
+            break;
+        }
+    }
+    
+    if (targetCard && targetCard !== touchDragCard.nextSibling) {
+        panel.insertBefore(touchDragCard, targetCard);
+    } else if (!targetCard && touchDragCard !== cards[cards.length - 1]) {
+        // 放到最后
+        panel.appendChild(touchDragCard);
+    }
+    updateCardNumbers();
+}
+
+function handleTouchEnd(e) {
+    if (touchDragCard) {
+        touchDragCard.classList.remove('dragging');
+        touchDragCard.dataset.justDragged = 'true';
+    }
+    touchDragCard = null;
+    document.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
+    updateCardNumbers();
+}
+
+// ========== 公共辅助 ==========
+function updateCardNumbers() {
+    const cards = document.querySelectorAll('.drag-card');
+    cards.forEach((card, i) => {
+        const numSpan = card.querySelector('.card-number');
+        if (numSpan) numSpan.textContent = i + 1;
+    });
+}
+
+function moveSelectedCard(direction) {
+    const panel = document.getElementById('drag-sort-panel');
+    if (!panel) return;
+    
+    let selected = document.querySelector('.drag-card.selected-card');
+    if (!selected) {
+        // 没有选中的，默认选第一个
+        const first = panel.querySelector('.drag-card');
+        if (first) first.classList.add('selected-card');
+        selected = first;
+    }
+    if (!selected) return;
+    
+    const cards = Array.from(panel.querySelectorAll('.drag-card'));
+    const idx = cards.indexOf(selected);
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= cards.length) return;
+    
+    const target = cards[targetIdx];
+    if (direction < 0) {
+        panel.insertBefore(selected, target);
+    } else {
+        panel.insertBefore(target, selected);
+    }
+    updateCardNumbers();
+}
+
+function checkDragOrderNew() {
+    const cards = document.querySelectorAll('.drag-card');
+    const currentOrder = Array.from(cards).map(el => el.dataset.value);
+    const correct = game.dragCorrectOrder;
+    let allCorrect = true;
+    
+    cards.forEach((el, i) => {
+        if (currentOrder[i] === correct[i]) {
+            el.style.borderColor = '#5a8a5c';
+        } else {
+            el.style.borderColor = '';
+            allCorrect = false;
+        }
+    });
+    
+    const fb = document.getElementById('match-feedback');
+    if (allCorrect) {
+        if (fb) {
+            fb.textContent = '🎉 顺序完全正确！';
+            fb.style.color = '#8ab88c';
+        }
+        setTimeout(() => {
+            if (game.dragData && game.dragData.onComplete) game.dragData.onComplete();
+        }, 800);
+    } else {
+        if (fb) {
+            fb.textContent = '💡 有些顺序还不对，绿色边框的是正确位置，再调整一下~';
+            fb.style.color = '#e0c080';
+        }
+    }
+}
+
+        function swapDragItem(el) {
+    const list = el.parentElement;
+    const items = Array.from(list.querySelectorAll('.drag-item'));
+    const idx = items.indexOf(el);
+    
+    // 清除之前所有选中状态
+    items.forEach(i => i.style.boxShadow = '');
+    
+    if (idx < items.length - 1) {
+        // 与下一个交换
+        const next = items[idx + 1];
+        list.insertBefore(next, el);
+        updateDragIndices(list);
+    } else if (idx > 0) {
+        // 与上一个交换
+        const prev = items[idx - 1];
+        list.insertBefore(el, prev);
+        updateDragIndices(list);
+    }
+    
+    // 高亮被移动的项
+    el.style.boxShadow = '0 0 12px rgba(200,160,80,0.7)';
+    setTimeout(() => { el.style.boxShadow = ''; }, 500);
+}
+
+function moveSelectedItem(direction) {
+    const list = document.querySelector('.drag-list');
+    if (!list) return;
+    
+    const items = Array.from(list.querySelectorAll('.drag-item'));
+    // 找当前高亮的项，没有就选第一个
+    let activeIdx = items.findIndex(el => el.style.boxShadow && el.style.boxShadow.includes('200,160,80'));
+    if (activeIdx === -1) activeIdx = 0;
+    
+    const targetIdx = activeIdx + direction;
+    if (targetIdx < 0 || targetIdx >= items.length) return;
+    
+    const current = items[activeIdx];
+    const target = items[targetIdx];
+    
+    if (direction < 0) {
+        list.insertBefore(current, target);
+    } else {
+        list.insertBefore(target, current);
+    }
+    updateDragIndices(list);
+    
+    // 高亮移动后的项
+    items.forEach(i => i.style.boxShadow = '');
+    current.style.boxShadow = '0 0 12px rgba(200,160,80,0.7)';
+    setTimeout(() => { current.style.boxShadow = ''; }, 500);
+}
+
+        function updateDragIndices(list) {
+            const items = list.querySelectorAll('.drag-item');
+            items.forEach((el, i) => { el.dataset.index = i; });
+        }
+
+       function checkDragOrder() {
+    const list = document.querySelector('.drag-list');
+    const items = list.querySelectorAll('.drag-item');
+    const currentOrder = Array.from(items).map(el => el.dataset.value);
+    const correct = game.dragCorrectOrder;
+    let allCorrect = true;
+    items.forEach((el, i) => {
+        if (currentOrder[i] === correct[i]) {
+            el.classList.add('correct-position');
+        } else {
+            el.classList.remove('correct-position');
+            allCorrect = false;
+        }
+    });
+    
+    const fb = document.getElementById('match-feedback');
+    if (allCorrect) {
+        if (fb) {
+            fb.textContent = '🎉 顺序完全正确！';
+            fb.style.color = '#8ab88c';
+        }
+        setTimeout(() => {
+            if (game.dragData && game.dragData.onComplete) game.dragData.onComplete();
+        }, 800);
+    } else {
+        if (fb) {
+            fb.textContent = '💡 有些顺序还不对，绿色的是正确位置，再调整一下~';
+            fb.style.color = '#e0c080';
+        }
+    }
+}
+
+        // ============ 弹窗系统 ============
+        function showPopup(title, msg, callback) {
+            document.getElementById('popup-title').textContent = title;
+            document.getElementById('popup-msg').textContent = msg;
+            document.getElementById('popup-overlay').classList.add('show');
+            document.getElementById('popup-btn').onclick = () => {
+                closePopup();
+                if (callback) callback();
+            };
+        }
+
+        function closePopup() {
+            document.getElementById('popup-overlay').classList.remove('show');
+        }
+
+        // ============ 场景脚本 ============
+        function runScene(sceneName) {
+            game.currentScene = sceneName;
+            clearDialogs();
+            clearChoices();
+            document.getElementById('match-feedback') && (document.getElementById('match-feedback').textContent =
+                '');
+            game.matchData = null;
+            game.matchSelected = null;
+            game.dragData = null;
+
+            switch (sceneName) {
+                case 'intro':
+                    sceneIntro();
+                    break;
+                case 'lanzhou_river':
+                    sceneLanzhouRiver();
+                    break;
+                case 'lanzhou_museum':
+                    sceneLanzhouMuseum();
+                    break;
+                case 'lanzhou_food':
+                    sceneLanzhouFood();
+                    break;
+                case 'zhangye_arrive':
+                    sceneZhangyeArrive();
+                    break;
+                case 'zhangye_danxia':
+                    sceneZhangyeDanxia();
+                    break;
+                case 'jiayuguan':
+                    sceneJiayuguan();
+                    break;
+                case 'dunhuang_arrive':
+                    sceneDunhuangArrive();
+                    break;
+                case 'dunhuang_mogao':
+                    sceneDunhuangMogao();
+                    break;
+                case 'dunhuang_match':
+                    sceneDunhuangMatch();
+                    break;
+                case 'dunhuang_night':
+                    sceneDunhuangNight();
+                    break;
+                case 'dunhuang_sidequest':
+                    sceneDunhuangSidequest();
+                    break;
+                case 'xining_arrive':
+                    sceneXiningArrive();
+                    break;
+                case 'qinghai_lake':
+                    sceneQinghaiLake();
+                    break;
+                case 'qinghai_drag':
+                    sceneQinghaiDrag();
+                    break;
+                case 'qinghai_hotel':
+                    sceneQinghaiHotel();
+                    break;
+                case 'grassland':
+                    sceneGrassland();
+                    break;
+                case 'ending':
+                    sceneEnding();
+                    break;
+                default:
+                    sceneIntro();
+            }
+        }
+
+        // === 序章：兰州集结 ===
+        function sceneIntro() {
+            setSceneImage('lanzhou');
+            setSceneLabel('兰州 · 黄河之滨');
+            updateDay(1);
+            clearChoices();
+            game.dialogCallback = () => {
+                showChoices([
+                    { emoji: '🌉', text: '先去黄河风情线散步（轻松悠闲）', recommended: true, callback: () => { showPopup(
+                                '👴 爷爷说', '黄河是母亲河，先去河边看看，慢慢适应旅行的节奏~', () => runScene(
+                                    'lanzhou_river')); } },
+                    { emoji: '🏛️', text: '直奔甘肃省博物馆（文化之旅）', callback: () => { showPopup('👶 小宝喊道',
+                                '我要看马踏飞燕！那个铜马好酷！', () => runScene('lanzhou_museum')); } },
+                ]);
+            };
+            showDialog('系统', '📋', '欢迎来到青甘大环线·仙旅奇缘！你们一行五人——爷爷、奶奶、爸爸、妈妈和小宝，将从兰州出发，开启顺时针大环线之旅。');
+            showDialog('爸爸', '👨', '终于到兰州了！我们先去哪里呢？黄河边还是博物馆？');
+            showDialog('妈妈', '👩', '大家刚从广东过来，先轻松一点吧，别太赶。', null);
+        }
+
+        function sceneLanzhouRiver() {
+            setSceneImage('lanzhou');
+            setSceneLabel('兰州 · 黄河风情线');
+            updateDay(1);
+            game.visitedAttractions.push('黄河风情线');
+            game.dialogCallback = () => {
+                showChoices([
+                    { emoji: '🍜', text: '去正宁路夜市吃兰州美食', recommended: true, callback: () => runScene(
+                            'lanzhou_food') },
+                    { emoji: '🏛️', text: '还是先去博物馆吧', callback: () => runScene('lanzhou_museum') },
+                ]);
+            };
+            showDialog('爷爷', '👴', '黄河水浩浩荡荡，真壮观啊！这座中山桥有百年历史了。');
+            showDialog('奶奶', '👵', '河边风大，大家把外套穿上。不过这景色确实好。');
+            showDialog('小宝', '👶', '奶奶快看！那边有羊皮筏子！好想坐！');
+            showDialog('妈妈', '👩', '安全第一，咱们在河边散步就很好。肚子饿了吧？', null);
+        }
+
+        function sceneLanzhouMuseum() {
+            setSceneImage('museum');
+            setSceneLabel('兰州 · 甘肃省博物馆');
+            updateDay(1);
+            game.visitedAttractions.push('甘肃省博物馆');
+            game.dialogCallback = () => {
+                runScene('lanzhou_food');
+            };
+            showDialog('爸爸', '👨', '这就是著名的"马踏飞燕"——中国旅游的标志！');
+            showDialog('爷爷', '👴', '这个铜奔马真是巧夺天工，古人智慧令人叹服。');
+            showDialog('小宝', '👶', '它站在燕子上面不会掉下来吗？好神奇！');
+            showDialog('妈妈', '👩', '⚠️ 提醒：旺季来省博记得提前3天公众号预约哦！', null);
+        }
+
+        function sceneLanzhouFood() {
+            setSceneImage('lanzhou');
+            setSceneLabel('兰州 · 正宁路夜市');
+            updateDay(1);
+            game.dialogCallback = () => {
+                showMatchGame(
+                    ['牛肉面', '手抓羊肉', '牛奶鸡蛋醪糟', '灰豆子'],
+                    ['兰州特色早餐', '大口吃肉的豪爽', '夜市人气甜品', '解暑小吃'],
+                    { '牛肉面': '兰州特色早餐', '手抓羊肉': '大口吃肉的豪爽', '牛奶鸡蛋醪糟': '夜市人气甜品',
+                    '灰豆子': '解暑小吃' },
+                    () => {
+                        showPopup('🍜 美食匹配完成！', '兰州的牛肉面要在早上吃才地道！手抓羊肉配大蒜，绝了~', () => runScene(
+                            'zhangye_arrive'));
+                    }
+                );
+            };
+            showDialog('奶奶', '👵', '来兰州必须吃一碗正宗的牛肉面！一清二白三红四绿五黄~');
+            showDialog('小宝', '👶', '牛奶鸡蛋醪糟甜甜的，我喜欢！');
+            showDialog('爸爸', '👨', '吃饱喝足，明天咱们坐高铁去张掖！', null);
+        }
+
+        // === 张掖 ===
+        function sceneZhangyeArrive() {
+            setSceneImage('zhangye');
+            setSceneLabel('张掖 · 高铁抵达');
+            updateDay(2);
+            game.dialogCallback = () => {
+                showChoices([
+                    { emoji: '🚗', text: '在张掖西站租车自驾去丹霞（自由灵活）', recommended: true, callback: () => {
+                            showPopup('🚗 租车提示',
+                                '在张掖租一台SUV，约300-500元/天。神州、一嗨在高铁站都有取车点，很方便！', () =>
+                                runScene('zhangye_danxia'));
+                        } },
+                    { emoji: '🚌', text: '坐大巴去丹霞（经济实惠）', callback: () => { showPopup('👴 爷爷说',
+                                '坐大巴也挺好，但带着老人小孩，还是自驾更舒服。', () => runScene(
+                                'zhangye_danxia')); } },
+                ]);
+            };
+            showDialog('爸爸', '👨', '兰州到张掖动车真快，2个多小时就到了。现在去七彩丹霞！');
+            showDialog('妈妈', '👩', '这里的丹霞地貌是全世界独一无二的，下午光线最好。', null);
+        }
+
+        function sceneZhangyeDanxia() {
+            setSceneImage('zhangye');
+            setSceneLabel('张掖 · 七彩丹霞');
+            updateDay(3);
+            game.visitedAttractions.push('七彩丹霞');
+            game.dialogCallback = () => {
+                runScene('jiayuguan');
+            };
+            showDialog('小宝', '👶', '哇！山是彩色的！像彩虹一样！');
+            showDialog('爷爷', '👴', '这是大自然亿万年形成的奇迹。4号观景台看日落最美。');
+            showDialog('奶奶', '👵', '景区有观光车，不用走太多路，挺好。拍照发朋友圈！', null);
+        }
+
+        // === 嘉峪关 ===
+        function sceneJiayuguan() {
+            setSceneImage('jiayuguan');
+            setSceneLabel('嘉峪关 · 天下第一雄关');
+            updateDay(4);
+            game.visitedAttractions.push('嘉峪关关城');
+            game.dialogCallback = () => {
+                showChoices([
+                    { emoji: '🚄', text: '继续坐动车去敦煌（推荐）', recommended: true, callback: () => runScene(
+                            'dunhuang_arrive') },
+                    { emoji: '🏯', text: '深度游览嘉峪关（爬城楼较累）', callback: () => { showPopup('⚠️ 体力提醒',
+                                '奶奶说城楼太高了，远观就很壮观，还是保存体力去敦煌吧！', () => runScene(
+                                    'dunhuang_arrive')); } },
+                ]);
+            };
+            showDialog('爸爸', '👨', '嘉峪关到了！"天下第一雄关"，远观就很有气势。');
+            showDialog('爷爷', '👴', '这里就是明长城的西端起点，历史的厚重感扑面而来。', null);
+        }
+
+        // === 敦煌 ===
+        function sceneDunhuangArrive() {
+            setSceneImage('dunhuang');
+            setSceneLabel('敦煌 · 丝路明珠');
+            updateDay(5);
+            game.dialogCallback = () => {
+                runScene('dunhuang_mogao');
+            };
+            showDialog('妈妈', '👩', '到敦煌了！莫高窟的门票我提前30天就预约好了A类票！');
+            showDialog('小宝', '👶', '妈妈好厉害！明天就能看壁画了吗？', null);
+        }
+
+        function sceneDunhuangMogao() {
+            setSceneImage('dunhuang');
+            setSceneLabel('敦煌 · 莫高窟');
+            updateDay(5);
+            game.visitedAttractions.push('莫高窟');
+            game.dialogCallback = () => {
+                runScene('dunhuang_match');
+            };
+            showDialog('爷爷', '👴', '莫高窟是世界文化遗产，这些壁画跨越千年，太震撼了。');
+            showDialog('小宝', '👶', '飞天仙女好漂亮！她们在墙上飞了一千多年~');
+            showDialog('爸爸', '👨', '⚠️ A类票看8个窟+电影，记得提前30天官网抢票！B类票只能看4个窟。', null);
+        }
+
+        function sceneDunhuangMatch() {
+            setSceneImage('mingsha');
+            setSceneLabel('敦煌 · 知识小考');
+            updateDay(5);
+            clearDialogs();
+            showMatchGame(
+                ['莫高窟', '鸣沙山', '月牙泉', '沙洲夜市'],
+                ['世界文化遗产', '会唱歌的沙漠', '沙漠中的绿洲', '敦煌美食聚集地'],
+                { '莫高窟': '世界文化遗产', '鸣沙山': '会唱歌的沙漠', '月牙泉': '沙漠中的绿洲', '沙洲夜市': '敦煌美食聚集地' },
+                () => {
+                    showPopup('🏆 敦煌知识通过！', '你对敦煌的了解又深了一层~', () => runScene('dunhuang_night'));
+                }
+            );
+            document.getElementById('dialog-text').textContent = '来玩个匹配游戏吧！把敦煌的景点和它们的特色连起来~';
+            document.getElementById('speaker-label').textContent = '向导';
+            document.getElementById('speaker-avatar').textContent = '🧭';
+            document.getElementById('dialog-next').style.display = 'none';
+        }
+
+        function sceneDunhuangNight() {
+            setSceneImage('mingsha');
+            setSceneLabel('敦煌 · 鸣沙山月牙泉');
+            updateDay(6);
+            game.visitedAttractions.push('鸣沙山月牙泉');
+            game.dialogCallback = () => {
+                showChoices([
+                    { emoji: '🐫', text: '骑骆驼看日落（推荐体验）', recommended: true, callback: () => { showPopup(
+                                '🐫 驼铃悠悠',
+                                '小宝骑在骆驼上开心极了！夕阳把沙漠染成金色，月牙泉像一块碧玉。', () => runScene(
+                                    'dunhuang_sidequest')); } },
+                    { emoji: '👣', text: '在月牙泉边散步', callback: () => { showPopup('🌙 月牙泉',
+                                '沙漠中的一弯清泉，千年不涸。奶奶说在这里坐着吹风最惬意。', () => runScene(
+                                    'dunhuang_sidequest')); } },
+                ]);
+            };
+            showDialog('小宝', '👶', '骆驼好高啊！但是走起来好稳！沙漠里的日落好美！');
+            showDialog('奶奶', '👵', '月牙泉的水真清澈，沙漠里有这样的泉水真是奇迹。', null);
+        }
+
+        function sceneDunhuangSidequest() {
+            setSceneImage('dunhuang');
+            setSceneLabel('敦煌 · 支线选择');
+            updateDay(6);
+            game.dialogCallback = () => {
+                showChoices([
+                    { emoji: '🏛️', text: '去玉门关和雅丹魔鬼城（支线探索，路途较远）', callback: () => { showPopup(
+                                '🏜️ 支线：西线探索',
+                                '春风不度玉门关！虽然路途遥远，但爷爷说值得一看。不过要量力而行，老人小孩谨慎前往。',
+                                () => runScene('xining_arrive')); } },
+                    { emoji: '🍢', text: '在敦煌再住一晚，逛沙洲夜市', recommended: true, callback: () => {
+                            showPopup('🍢 沙洲夜市', '烤羊肉串、驴肉黄面、杏皮水...敦煌的夜晚热闹又美味！',
+                                () => runScene('xining_arrive'));
+                        } },
+                ]);
+            };
+            showDialog('爸爸', '👨', '明天就要坐动车回西宁了，今晚还有个选择——要不要去玉门关看看？');
+            showDialog('妈妈', '👩', '玉门关有点远，但"春风不度玉门关"的诗句太有名了...', null);
+        }
+
+        // === 西宁 & 青海湖 ===
+        function sceneXiningArrive() {
+            setSceneImage('xining');
+            setSceneLabel('西宁 · 高原门户');
+            updateDay(7);
+            game.dialogCallback = () => {
+                showChoices([
+                    { emoji: '🚗', text: '在西宁租车自驾去青海湖（最自由！）', recommended: true, callback: () => {
+                            showPopup('🚗 自驾提示', '西宁高铁站租SUV，开去青海湖约2.5小时。7月的环湖路美极了！',
+                                () => runScene('qinghai_lake'));
+                        } },
+                    { emoji: '🚌', text: '坐大巴去青海湖', callback: () => { showPopup('👴 爷爷说',
+                                '自驾更好，想停就停，油菜花田边可以随时拍照。', () => runScene('qinghai_lake')); } },
+                ]);
+            };
+            showDialog('爸爸', '👨', '从敦煌坐动车回西宁，一路上休息得不错。现在去青海湖！');
+            showDialog('妈妈', '👩', '7月正是青海湖油菜花盛开的季节，太期待了！', null);
+        }
+
+        function sceneQinghaiLake() {
+            setSceneImage('rapeflower');
+            setSceneLabel('青海湖 · 油菜花海');
+            updateDay(8);
+            game.visitedAttractions.push('青海湖油菜花海');
+            game.dialogCallback = () => {
+                runScene('qinghai_drag');
+            };
+            showDialog('小宝', '👶', '哇！！！金色的花海和蓝色的湖连在一起！比画还美！');
+            showDialog('奶奶', '👵', '活了六十多年，第一次看到这么壮观的油菜花。真好。');
+            showDialog('爷爷', '👴', '青海湖边空气清新，虽然海拔高了点，但慢慢走不累。', null);
+        }
+
+function sceneQinghaiDrag() {
+    setSceneImage('qinghai');
+    setSceneLabel('青海湖 · 行程排序');
+    updateDay(8);
+    clearDialogs();
+    
+    const choicesArea = document.getElementById('choices-area');
+    choicesArea.innerHTML = '<div id="match-feedback" style="text-align:center;color:#e0c080;font-size:0.85em;letter-spacing:1px;min-height:24px;margin-bottom:8px;">点击任意两项交换位置，排好后点"确认"</div>';
+    
+    document.getElementById('dialog-text').textContent = '排一排：在青海湖边的正确游玩顺序是什么？';
+    document.getElementById('speaker-label').textContent = '向导';
+    document.getElementById('speaker-avatar').textContent = '🧭';
+    document.getElementById('dialog-next').style.display = 'none';
+    
+    showDragSort(
+        ['环湖东路自驾看风景', '油菜花田拍照', '黑马河看日落', '清晨看日出', '环湖西路散步'],
+        ['环湖东路自驾看风景', '油菜花田拍照', '黑马河看日落', '清晨看日出', '环湖西路散步'],
+        () => {
+            showPopup('✅ 顺序正确！', '在青海湖就是这样慢慢玩，不赶时间~', () => runScene('qinghai_hotel'));
+        }
+    );
+}
+
+        function sceneQinghaiHotel() {
+            setSceneImage('qinghai');
+            setSceneLabel('青海湖 · 住宿选择');
+            updateDay(8);
+            game.dialogCallback = () => {
+                showChoices([
+                    { emoji: '🏨', text: '住黑马河附近的民宿（方便看日出，海拔3200米）', recommended: true,
+                        callback: () => { showPopup('🌅 黑马河',
+                                '虽然条件简单些，但推开窗就能看到青海湖。注意：海拔较高，建议不要洗澡，早点休息。',
+                                () => runScene('grassland')); } },
+                    { emoji: '🏢', text: '返回西宁住酒店（海拔低更舒适）', callback: () => { showPopup('🏢 西宁',
+                                '回到西宁住更舒适，但就错过了青海湖的日出。各有利弊~', () => runScene(
+                                'grassland')); } },
+                ]);
+            };
+            showDialog('妈妈', '👩', '今晚住哪里呢？黑马河能看到日出但海拔高，西宁舒适但要开2小时回去。');
+            showDialog('爷爷', '👴', '我们身体还行，住湖边吧，难得来一次。', null);
+        }
+
+        function sceneGrassland() {
+            setSceneImage('grassland');
+            setSceneLabel('祁连草原 · 归途风光');
+            updateDay(9);
+            game.visitedAttractions.push('祁连山草原');
+            game.dialogCallback = () => {
+                runScene('ending');
+            };
+            showDialog('小宝', '👶', '草原上有好多羊！像云朵在草地上飘~');
+            showDialog('奶奶', '👵', '祁连山的雪还没化，草原已经绿了，这种景色真难得。');
+            showDialog('爸爸', '👨', '慢慢开回西宁还车，然后坐高铁回兰州。旅程要结束了，有点舍不得。', null);
+        }
+
+        // === 终章 ===
+        function sceneEnding() {
+            setSceneImage('lanzhou');
+            setSceneLabel('旅程回顾 · 圆满结束');
+            updateDay(10);
+            clearChoices();
+            game.dialogCallback = () => {
+                const visited = game.visitedAttractions.length;
+                let starRating = '⭐⭐⭐⭐⭐';
+                if (visited >= 7) starRating = '⭐⭐⭐⭐⭐ 完美旅程！';
+                else if (visited >= 5) starRating = '⭐⭐⭐⭐ 精彩之旅';
+                else starRating = '⭐⭐⭐ 意犹未尽';
+
+                showChoices([
+                    { emoji: '🔄', text: '重新开始旅程（体验不同选择）', callback: () => { game.visitedAttractions = [];
+                            game.collectedItems = [];
+                            game.dayCount = 1;
+                            updateDay(1);
+                            runScene('intro'); } },
+                    { emoji: '📋', text: '查看旅行总结', callback: () => { showPopup('📋 旅行总结',
+                                '🏯 10天顺时针大环线\n' +
+                                '📍 途经：兰州→张掖→嘉峪关→敦煌→西宁→青海湖→祁连草原\n' +
+                                '🏛️ 参观景点：' + visited + '个\n' +
+                                '🚄 高铁接驳 + 🚗 精华自驾\n' +
+                                '👨‍👩‍👦‍👦 5人家庭团，轻松舒适\n' +
+                                '🌼 7月油菜花海完美打卡！\n\n' +
+                                '评价：' + starRating,
+                                () => {}); } },
+                    { emoji: '💾', text: '保存旅行记忆（截图留念）', callback: () => { showPopup('💾 记忆保存',
+                                '这趟青甘大环线的美好回忆已经刻在心里。\n爷爷说：不虚此行。\n小宝说：还想再骑骆驼！\n\n感谢游玩《青甘大环线·仙旅奇缘》！',
+                                () => {}); } },
+                ]);
+            };
+            showDialog('系统', '📋', '🎉 青甘大环线之旅圆满结束！');
+            showDialog('爷爷', '👴', '这一路看了黄河、丹霞、沙漠、盐湖、草原、花海...真是不虚此行。');
+            showDialog('奶奶', '👵', '高铁+自驾的方式很适合我们，不累又自由。');
+            showDialog('小宝', '👶', '我最喜欢骑骆驼和油菜花海！下次还要来！');
+            showDialog('爸爸', '👨', '感谢一路相伴。青甘大环线，值得再来一次。', null);
+        }
+
+        // ============ 启动游戏 ============
+        function initGame() {
+            updateDay(1);
+            runScene('intro');
+            // 点击弹窗外部不关闭
+            document.getElementById('popup-overlay').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    // 不关闭，必须点按钮
+                }
+            });
+            console.log('🏯 青甘大环线·仙旅奇缘 RPG 已就绪');
+            console.log('👴👵👨👩👶 5人家庭团，顺时针10日游');
+            console.log('🚄 高铁接驳 + 🚗 精华自驾');
+            console.log('🎮 包含：选择题 | 匹配题 | 拖动排序题 | 支线剧情');
+        }
+
+        document.addEventListener('DOMContentLoaded', initGame);
+
+        // 键盘操作：空格键推进对话
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                if (game.dialogQueue.length > 0) {
+                    advanceDialog();
+                }
+            }
+            if (e.code === 'Escape') {
+                closePopup();
+            }
+        });
+    </script>
+</body>
+</html>
